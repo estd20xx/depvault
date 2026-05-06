@@ -1,0 +1,70 @@
+{
+  "name": "ndve",
+  "version": "0.1.0",
+  "description": "Node Dependency Virtualization Engine — eliminates per-project node_modules with a global content-addressable store and runtime resolver.",
+  "keywords": [
+    "node_modules",
+    "package-manager",
+    "dependency-resolution",
+    "virtualization",
+    "content-addressable",
+    "loader",
+    "esm",
+    "cjs",
+    "monorepo",
+    "disk-space",
+    "pnpm-alternative"
+  ],
+  "license": "MIT",
+  "author": "NDVE contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/ndve.git"
+  },
+  "homepage": "https://github.com/your-org/ndve#readme",
+  "bugs": {
+    "url": "https://github.com/your-org/ndve/issues"
+  },
+  "type": "module",
+  "bin": {
+    "ndve": "./bin/ndve.mjs"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./loader": "./dist/resolver/loader.js",
+    "./cjs-hook": "./dist/resolver/cjs-hook.cjs",
+    "./resolver-core": "./dist/resolver/resolver-core.cjs",
+    "./bootstrap": "./dist/resolver/bootstrap.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "dev": "tsc -w -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "test": "node --test dist/**/*.test.js",
+    "bench": "node scripts/bench.mjs",
+    "prepack": "npm run clean && npm run build",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "semver": "^7.6.0",
+    "tar": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/semver": "^7.5.0",
+    "@types/tar": "^6.1.0",
+    "typescript": "^5.5.0"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "ARCHITECTURE.md",
+    "PERFORMANCE.md",
+    "LICENSE"
+  ]
+}

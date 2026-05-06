@@ -1,0 +1,13 @@
+{
+  "name": "ndve-hello-app",
+  "version": "1.0.0",
+  "description": "Demo: a Node app that runs without node_modules, using NDVE for dependency resolution",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "chalk": "^4.1.2"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules
+dist
+*.log
+
+# Lockfiles in examples are committed deliberately — they're part of the demo
+# Example apps don't have node_modules; nothing else to ignore there.
