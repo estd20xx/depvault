@@ -19,11 +19,11 @@
   "author": "NDVE contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-org/ndve.git"
+    "url": "git+https://github.com/estd20xx/ndve.git"
   },
-  "homepage": "https://github.com/your-org/ndve#readme",
+  "homepage": "https://github.com/estd20xx/ndve#readme",
   "bugs": {
-    "url": "https://github.com/your-org/ndve/issues"
+    "url": "https://github.com/estd20xx/ndve/issues"
   },
   "type": "module",
   "bin": {
@@ -54,7 +54,7 @@
     "tar": "^7.4.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^22.19.17",
     "@types/semver": "^7.5.0",
     "@types/tar": "^6.1.0",
     "typescript": "^5.5.0"
