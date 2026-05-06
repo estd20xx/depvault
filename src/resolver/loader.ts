@@ -27,12 +27,12 @@ interface ResolverCore {
 const require = createRequire(import.meta.url);
 const core: ResolverCore = require('./resolver-core.cjs');
 
-// Initialize eagerly. If NDVE_PROJECT_DIR is unset we fall back to cwd.
+// Initialize eagerly. If DEPVAULT_PROJECT_DIR is unset we fall back to cwd.
 try {
-  core.init(process.env.NDVE_PROJECT_DIR || process.cwd());
+  core.init(process.env.DEPVAULT_PROJECT_DIR || process.cwd());
 } catch (err) {
-  if (process.env.NDVE_DEBUG) {
-    process.stderr.write(`[ndve] esm loader init deferred: ${(err as Error).message}\n`);
+  if (process.env.DEPVAULT_DEBUG) {
+    process.stderr.write(`[depvault] esm loader init deferred: ${(err as Error).message}\n`);
   }
 }
 

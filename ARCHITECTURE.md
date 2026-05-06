@@ -1,4 +1,4 @@
-# NDVE Architecture
+# DepVault Architecture
 
 ## 1. System diagram
 
@@ -10,7 +10,7 @@
                                                   │   HTTP
                                                   ▼
 ┌───────────────────────────────────────────────────────────────────────────┐
-│                          ndve install (one-shot)                            │
+│                          dv install (one-shot)                            │
 │                                                                             │
 │   package.json ──► RegistryClient ──► resolveDependencyGraph ──► graph     │
 │                                                                             │
@@ -20,10 +20,10 @@
 │                                       StoreManager                          │
 │                                              │                              │
 │                                              ▼                              │
-│   project/ndve-lock.json   ◄──── lockfileFromResolution                    │
+│   project/depvault-lock.json   ◄──── lockfileFromResolution                    │
 └───────────────────────────────────────────────────────────────────────────┘
 
-                          (filesystem, $NDVE_HOME ≈ ~/.ndve)
+                          (filesystem, $DEPVAULT_HOME ≈ ~/.depvault)
                           ┌────────────────────────────────────┐
                           │ store/                             │
                           │   cas/sha512/<2>/<rest>/...        │  ← unpacked tarballs
@@ -33,7 +33,7 @@
                           └────────────────────────────────────┘
 
 ┌───────────────────────────────────────────────────────────────────────────┐
-│                            ndve run app.js                                 │
+│                            dv run app.js                                 │
 │                                                                             │
 │   spawns: node --require cjs-hook.cjs --import bootstrap.js app.js          │
 │                                                                             │
@@ -44,7 +44,7 @@
 │                  │                          │                              │
 │                  └──────────┬───────────────┘                              │
 │                             ▼                                              │
-│                   resolver-core.cjs ──► reads project/ndve-lock.json       │
+│                   resolver-core.cjs ──► reads project/depvault-lock.json       │
 │                             │             once at startup                  │
 │                             ▼                                              │
 │                  identifies importer package                               │
@@ -56,11 +56,11 @@
 ## 2. Folder structure
 
 ```
-ndve/
+depvault/
 ├── package.json
 ├── tsconfig.json
 ├── README.md / ARCHITECTURE.md / PERFORMANCE.md
-├── bin/ndve.mjs                          # CLI shim
+├── bin/depvault.mjs                      # CLI shim
 ├── scripts/copy-assets.mjs               # post-build asset copy
 ├── src/
 │   ├── cli/
@@ -88,7 +88,7 @@ ndve/
 ### Global store layout
 
 ```
-~/.ndve/store/
+~/.depvault/store/
 ├── cas/
 │   └── sha512/
 │       └── <2-char prefix>/
@@ -105,11 +105,11 @@ ndve/
 ```
 
 The CAS path is the **canonical** location. The `packages/<name>/<version>`
-tree is a human-readable index used by `ndve doctor` and tooling. The CAS key
+tree is a human-readable index used by `dv doctor` and tooling. The CAS key
 is derived from the tarball's SRI, so byte-identical tarballs collide — this
 dedupes across renames and registry mirrors.
 
-### Lockfile (`ndve-lock.json`)
+### Lockfile (`depvault-lock.json`)
 
 ```json
 {
@@ -142,7 +142,7 @@ runtime resolver never re-runs semver math.
 | 1 | Scaffold | Buildable TS project, CLI shell | TS module resolution config (Node16 vs NodeNext) |
 | 2 | Store layer | `StoreManager`, integrity verification, atomic extract | Cross-volume rename, partial extracts visible to readers |
 | 3 | Registry + dep-graph | `resolveDependencyGraph` with semver + reuse + platform gating | Optional deps that fail; circular deps |
-| 4 | Lockfile | `ndve-lock.json` v1 schema | Version migrations later — start strict |
+| 4 | Lockfile | `depvault-lock.json` v1 schema | Version migrations later — start strict |
 | 5 | **Resolver core** | `resolver-core.cjs`: importer ID, exports map, file probe | Performance — runs on every require |
 | 6 | CJS hook | `Module._resolveFilename` patch | Builtins, encoded paths, ESM->CJS interop |
 | 7 | ESM loader | `module.register` + `resolve`/`load` | Format inference for extensionless `.js` |
@@ -211,14 +211,14 @@ Strategy (MVP flags only; full impl in roadmap):
 
 - **Detection.** `dep-graph.ts` sets `hasInstallScript: true` when a package
   has `gypfile`, `scripts.install`, `preinstall`, or `postinstall`. The flag
-  is persisted in the lockfile and surfaced by `ndve doctor`.
+  is persisted in the lockfile and surfaced by `dv doctor`.
 - **Per-platform CAS variant.** Native packages should be stored under
   `cas/sha512/<...>/<platform>-<arch>-<abi>/` so the same source tarball
   produces multiple platform-specific build artifacts. Today the unpacked
   tarball is shared across platforms — JS-only packages are unaffected; native
   packages will need a rebuild step per machine. This is the same constraint
   pnpm has, so the pattern is well-trodden.
-- **Roadmap.** A `ndve rebuild` command runs `node-gyp rebuild` inside a
+- **Roadmap.** A `dv rebuild` command runs `node-gyp rebuild` inside a
   scratch CAS dir tagged with `platformKey()`, and the resolver picks the
   matching variant.
 
@@ -232,9 +232,9 @@ Strategy (MVP flags only; full impl in roadmap):
 - **TypeScript.** `tsc` reads from disk for type checking. The fallback path:
   generate a `node_modules` shim symlinking each direct dep into its CAS dir.
   `tsc` then sees a normal layout. Same for IDE "go to definition" — modern
-  IDEs follow real paths into `~/.ndve/store/cas/...` and present them
+  IDEs follow real paths into `~/.depvault/store/cas/...` and present them
   correctly.
-- **Fallback escape hatch.** `ndve install --materialize` (planned) generates
+- **Fallback escape hatch.** `dv install --materialize` (planned) generates
   a real `node_modules/` from the lockfile by hardlinking each direct dep's
   CAS dir. Useful for stubborn tools that can't be hooked.
 
@@ -244,13 +244,13 @@ Strategy (MVP flags only; full impl in roadmap):
   packument before any unpack. `verifyTarball` uses `crypto.timingSafeEqual`.
 - **No code execution at install time.** Lifecycle scripts are not run. This
   is a deliberate departure from `npm install`, which executes thousands of
-  `postinstall` scripts. NDVE flags them and refuses; users opt in per-package.
+  `postinstall` scripts. DepVault flags them and refuses; users opt in per-package.
 - **Sandbox hook.** The `run` command spawns Node with the user's permissions;
-  for hardening, `node --permission --allow-fs-read=$NDVE_HOME ...` works
+  for hardening, `node --permission --allow-fs-read=$DEPVAULT_HOME ...` works
   out-of-the-box. The CLI does not enable it by default to keep behavior
   predictable.
 - **No write-back to the store from app code.** The CAS dirs are owned by
-  NDVE; nothing in the runtime hooks writes into them.
+  DepVault; nothing in the runtime hooks writes into them.
 
 ## 10. Edge cases handled
 
@@ -270,4 +270,4 @@ Strategy (MVP flags only; full impl in roadmap):
 - Workspaces (monorepo support)
 - Remote shared cache (S3/GCS) — protocol already maps onto CAS
 - Bundler plugins (Webpack/Vite/Rspack) for non-Node toolchains
-- `ndve audit` (CVE check via npm advisories endpoint)
+- `dv audit` (CVE check via npm advisories endpoint)

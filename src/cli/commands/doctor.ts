@@ -3,7 +3,7 @@ import fsp from 'node:fs/promises';
 import { StoreManager } from '../../store/store-manager.js';
 import { readLockfile } from '../../lockfile/lockfile.js';
 import { log } from '../../utils/logger.js';
-import { ndveHome } from '../../utils/platform.js';
+import { depvaultHome } from '../../utils/platform.js';
 import { pathExists } from '../../utils/fs-utils.js';
 
 export interface DoctorCmdArgs {
@@ -11,7 +11,7 @@ export interface DoctorCmdArgs {
 }
 
 /**
- * `ndve doctor`
+ * `depvault doctor`
  *
  * A diagnostic. Reports:
  *   1. Total store disk usage and package count
@@ -24,12 +24,12 @@ export interface DoctorCmdArgs {
 export async function runDoctor(args: DoctorCmdArgs): Promise<number> {
   const store = new StoreManager();
   const usage = await store.diskUsage();
-  log.info(`store: ${ndveHome()}`);
+  log.info(`store: ${depvaultHome()}`);
   log.info(`store size: ${formatBytes(usage.totalBytes)}, ${usage.packageCount} package(s)`);
 
   const lf = await readLockfile(args.cwd).catch(() => null);
   if (!lf) {
-    log.warn('no ndve-lock.json in current directory — skipping consistency check');
+    log.warn('no depvault-lock.json in current directory — skipping consistency check');
     return 0;
   }
 
@@ -37,7 +37,7 @@ export async function runDoctor(args: DoctorCmdArgs): Promise<number> {
   let nativeCount = 0;
   let totalBytes = 0;
   for (const [key, entry] of Object.entries(lf.packages)) {
-    const casPath = path.resolve(ndveHome(), 'store', 'cas', entry.casKey);
+    const casPath = path.resolve(depvaultHome(), 'store', 'cas', entry.casKey);
     if (!(await pathExists(casPath))) {
       log.error(`missing in store: ${key}`);
       missingCas++;
@@ -53,11 +53,11 @@ export async function runDoctor(args: DoctorCmdArgs): Promise<number> {
     `${formatBytes(totalBytes)} on disk`);
 
   if (nativeCount) {
-    log.warn(`${nativeCount} package(s) declare install scripts (likely native). NDVE skips lifecycle scripts in MVP — these may not work without manual rebuild.`);
+    log.warn(`${nativeCount} package(s) declare install scripts (likely native). DepVault skips lifecycle scripts in MVP — these may not work without manual rebuild.`);
   }
 
   if (missingCas) {
-    log.error(`${missingCas} package(s) missing from store. Run 'ndve install' to repair.`);
+    log.error(`${missingCas} package(s) missing from store. Run 'depvault install' to repair.`);
     return 1;
   }
 

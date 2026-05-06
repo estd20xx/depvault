@@ -1,5 +1,5 @@
 /**
- * The shape of ndve-lock.json.
+ * The shape of depvault-lock.json.
  *
  * This is the source of truth at runtime: the resolver loads it once at startup
  * and uses it to map every (importer, specifier) pair to an absolute path in the
@@ -9,7 +9,7 @@
  */
 
 export const LOCKFILE_VERSION = 1;
-export const LOCKFILE_NAME = 'ndve-lock.json';
+export const LOCKFILE_NAME = 'depvault-lock.json';
 
 export interface LockfilePackageEntry {
   /** SRI integrity string (sha512-... for new packages, sha1-... for legacy). */

@@ -1,6 +1,6 @@
 const express = require('express');
 const app = express();
-app.get('/', (_, res) => res.send('NDVE-served Express app'));
+app.get('/', (_, res) => res.send('DepVault-served Express app'));
 const server = app.listen(0, () => {
   const port = server.address().port;
   console.log('listening on', port);

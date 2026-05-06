@@ -30,13 +30,13 @@ interface PackageMeta {
 /**
  * Layout of the global store:
  *
- *   ~/.ndve/store/
+ *   ~/.depvault/store/
  *     cas/sha512/<2-char-prefix>/<rest-of-hash>/   <- unpacked package contents (read-only)
  *     packages/<name>/<version>/                   <- meta.json pointing at the CAS dir
  *     meta/                                        <- registry-level metadata cache
  *
  * The CAS directory is the canonical location. The packages/ tree is a
- * human-friendly index for tooling (`ndve doctor`, dep visualizer).
+ * human-friendly index for tooling (`depvault doctor`, dep visualizer).
  *
  * Why content-addressed and not <name>/<version> directly?
  *   - A given (name, version) can have its tarball re-published (rare but it happens).
@@ -151,7 +151,7 @@ export class StoreManager {
 
   /**
    * Returns a list of (name, version, casPath) for every package known to the store.
-   * Used by `ndve doctor` and the disk-usage analyzer.
+   * Used by `depvault doctor` and the disk-usage analyzer.
    */
   async listAllPackages(): Promise<StoredPackage[]> {
     const root = packagesDir();

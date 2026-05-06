@@ -9,7 +9,7 @@ import { log } from '../utils/logger.js';
  *   When pkgA wants `lodash@^3` and pkgB wants `lodash@^4`, they both appear
  *   in the graph. The runtime resolver selects which version each importer
  *   sees by walking from the importer's own (name, version) — not by a flat
- *   global view. This is what makes NDVE behave correctly without nested node_modules.
+ *   global view. This is what makes DepVault behave correctly without nested node_modules.
  */
 
 export interface ResolvedNode {
@@ -31,7 +31,7 @@ export interface ResolvedNode {
 
 export interface ResolutionResult {
   // Direct deps the project asked for: name -> exact version.
-  // Used for the lockfile's `dependencies` field and `ndve add` updates.
+  // Used for the lockfile's `dependencies` field and `depvault add` updates.
   rootDeps: Record<string, string>;
   // Every package in the graph keyed by `${name}@${version}`.
   packages: Map<string, ResolvedNode>;
@@ -51,7 +51,7 @@ interface ResolveOptions {
  * Strategy: classic BFS with a memoized "best version satisfying X" cache.
  * For each package we ask for the highest version satisfying ALL ranges seen so far —
  * this matches npm's "max-satisfying" approach. If a later range can't be satisfied
- * by the current pick, we install both versions side-by-side (allowed by NDVE's design).
+ * by the current pick, we install both versions side-by-side (allowed by DepVault's design).
  */
 export async function resolveDependencyGraph(
   registry: RegistryClient,

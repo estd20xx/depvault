@@ -15,9 +15,9 @@ export interface RunCmdArgs {
 }
 
 /**
- * `ndve run <entry>` or `ndve run <package-json-script>`
+ * `depvault run <entry>` or `depvault run <package-json-script>`
  *
- * Spawns Node with the NDVE hooks preloaded:
+ * Spawns Node with the DepVault hooks preloaded:
  *   - --require ./cjs-hook.cjs
  *   - --import file://.../bootstrap.js
  *
@@ -25,10 +25,10 @@ export interface RunCmdArgs {
  * No node_modules is needed (or used).
  */
 export async function runRun(args: RunCmdArgs): Promise<number> {
-  const lockfile = path.join(args.cwd, 'ndve-lock.json');
+  const lockfile = path.join(args.cwd, 'depvault-lock.json');
   if (!(await pathExists(lockfile))) {
     throw new Error(
-      `No ndve-lock.json in ${args.cwd}. Run 'ndve install' first.`,
+      `No depvault-lock.json in ${args.cwd}. Run 'depvault install' first.`,
     );
   }
 
@@ -38,7 +38,7 @@ export async function runRun(args: RunCmdArgs): Promise<number> {
   const cjsHook = path.join(distRoot, 'resolver', 'cjs-hook.cjs');
   const bootstrap = path.join(distRoot, 'resolver', 'bootstrap.js');
 
-  const env = { ...process.env, NDVE_PROJECT_DIR: args.cwd };
+  const env = { ...process.env, DEPVAULT_PROJECT_DIR: args.cwd };
   const nodeArgs = [
     ...(args.nodeArgs ?? []),
     '--require', cjsHook,
@@ -94,7 +94,7 @@ async function resolveEntry(cwd: string, target: string): Promise<string> {
       const entryPath = path.isAbsolute(entryToken) ? entryToken : path.join(cwd, entryToken);
       if (await pathExists(entryPath)) return entryPath;
       throw new Error(
-        `ndve run can't execute non-node scripts. Script "${target}" was: ${cmd}`,
+        `depvault run can't execute non-node scripts. Script "${target}" was: ${cmd}`,
       );
     }
   }

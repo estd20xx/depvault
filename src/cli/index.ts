@@ -10,16 +10,16 @@ import { runDoctor } from './commands/doctor.js';
 export async function runCli(argv: string[]): Promise<void> {
   const program = new Command();
   program
-    .name('ndve')
-    .description('Node Dependency Virtualization Engine — global content-addressable store + runtime resolver')
+    .name('depvault')
+    .description('DepVault — global content-addressable dependency store + runtime resolver. No node_modules per project.')
     .version('0.1.0', '-v, --version')
-    // Allow `ndve run app.js -- --flag-for-app` style. Anything after `--` goes through.
+    // Allow `depvault run app.js -- --flag-for-app` style. Anything after `--` goes through.
     .enablePositionalOptions();
 
   program
     .command('install')
     .alias('i')
-    .description('Resolve dependencies, populate the global store, write ndve-lock.json')
+    .description('Resolve dependencies, populate the global store, write depvault-lock.json')
     .option('-C, --cwd <dir>', 'project directory', process.cwd())
     .option('-c, --concurrency <n>', 'tarball download concurrency', (v) => parseInt(v, 10), 8)
     .option('--no-fast', 'always re-resolve from registry, even if lockfile is up-to-date')
@@ -34,7 +34,7 @@ export async function runCli(argv: string[]): Promise<void> {
 
   program
     .command('add <packages...>')
-    .description('Add packages to dependencies and install (e.g. ndve add react @vue/runtime-core@^3.4)')
+    .description('Add packages to dependencies and install (e.g. depvault add react @vue/runtime-core@^3.4)')
     .option('-C, --cwd <dir>', 'project directory', process.cwd())
     .action(async (packages: string[], opts) => {
       try {
@@ -61,7 +61,7 @@ export async function runCli(argv: string[]): Promise<void> {
 
   program
     .command('run <target>')
-    .description('Run a Node entry script with NDVE resolution active. Forwards args after "--" to the script.')
+    .description('Run a Node entry script with DepVault resolution active. Forwards args after "--" to the script.')
     .passThroughOptions()
     .allowUnknownOption()
     .option('-C, --cwd <dir>', 'project directory', process.cwd())
@@ -81,7 +81,7 @@ export async function runCli(argv: string[]): Promise<void> {
     .command('clean')
     .description('Garbage-collect unreferenced packages from the global store')
     .option('-C, --cwd <dir>', 'project directory', process.cwd())
-    .option('--scan <dirs...>', 'directories to scan for additional ndve-lock.json files (live set)')
+    .option('--scan <dirs...>', 'directories to scan for additional depvault-lock.json files (live set)')
     .option('--dry-run', 'show what would be removed without deleting')
     .action(async (opts) => {
       try {

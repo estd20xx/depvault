@@ -1,7 +1,7 @@
 {
-  "name": "ndve-hello-app",
+  "name": "depvault-hello-app",
   "version": "1.0.0",
-  "description": "Demo: a Node app that runs without node_modules, using NDVE for dependency resolution",
+  "description": "Demo: a Node app that runs without node_modules, using DepVault for dependency resolution",
   "type": "commonjs",
   "scripts": {
     "start": "node app.js"

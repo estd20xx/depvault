@@ -38,7 +38,7 @@ export interface InstallReport {
  *   1. Read package.json, build dep ranges
  *   2. Resolve full graph against the registry (or reuse lockfile if present and consistent)
  *   3. Download missing tarballs in parallel and unpack into the store
- *   4. Write ndve-lock.json
+ *   4. Write depvault-lock.json
  *
  * Idempotent. Re-running with no changes is fast: nothing is fetched, lockfile is rewritten only if it would differ.
  */
@@ -74,7 +74,7 @@ export async function install(opts: InstallOptions): Promise<InstallReport> {
 
   // Try lockfile-first install: if a lockfile exists, declared deps match its
   // root entries, and every CAS dir is present, skip resolution AND skip downloads.
-  // This is the common "ndve install" no-op case.
+  // This is the common "depvault install" no-op case.
   const existing = await readLockfile(projectDir).catch(() => null);
   if (opts.fast !== false && existing && lockfileMatchesDirectDeps(existing.dependencies, directDeps)) {
     const allPresent = await verifyStorePresence(existing, store);
@@ -99,7 +99,7 @@ export async function install(opts: InstallOptions): Promise<InstallReport> {
   // Write the lockfile last so a partial install never produces a misleading lock.
   const lf = lockfileFromResolution({ name: pkg.name, version: pkg.version }, result);
   await writeLockfile(projectDir, lf);
-  log.info(`wrote ndve-lock.json (${result.packages.size} packages)`);
+  log.info(`wrote depvault-lock.json (${result.packages.size} packages)`);
 
   return {
     packagesInstalled: report.installed,

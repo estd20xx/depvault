@@ -1,5 +1,5 @@
 {
-  "name": "ndve-express-app",
+  "name": "depvault-express-app",
   "version": "1.0.0",
   "type": "commonjs",
   "dependencies": {

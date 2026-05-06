@@ -1,4 +1,4 @@
-// Benchmark: install + cold start, NDVE vs npm.
+// Benchmark: install + cold start, DepVault vs npm.
 // Usage: node scripts/bench.mjs [--keep]
 //
 // What it measures:
@@ -23,7 +23,7 @@ import { tmpdir } from 'node:os';
 
 const exec = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
-const ndveBin = join(here, '..', 'bin', 'ndve.mjs');
+const dvBin = join(here, '..', 'bin', 'depvault.mjs');
 
 async function timed(fn) {
   const t0 = process.hrtime.bigint();
@@ -67,17 +67,17 @@ const PKG = {
 const APP = `const _ = require('lodash');\nconst chalk = require('chalk');\nconsole.log(chalk.green(_.sum([1,2,3])));\n`;
 
 function setupProject() {
-  const dir = mkdtempSync(join(tmpdir(), 'ndve-bench-'));
+  const dir = mkdtempSync(join(tmpdir(), 'depvault-bench-'));
   writeFileSync(join(dir, 'package.json'), JSON.stringify(PKG, null, 2));
   writeFileSync(join(dir, 'app.js'), APP);
   return dir;
 }
 
-async function ndveInstall(dir) {
-  await exec(process.execPath, [ndveBin, 'install'], { cwd: dir, env: { ...process.env, NDVE_DEBUG: '0' } });
+async function dvInstall(dir) {
+  await exec(process.execPath, [dvBin, 'install'], { cwd: dir, env: { ...process.env, DEPVAULT_DEBUG: '0' } });
 }
-async function ndveRun(dir) {
-  await exec(process.execPath, [ndveBin, 'run', 'app.js'], { cwd: dir });
+async function dvRun(dir) {
+  await exec(process.execPath, [dvBin, 'run', 'app.js'], { cwd: dir });
 }
 async function npmInstall(dir) {
   await exec('npm', ['install', '--no-audit', '--no-fund', '--prefix', dir], { shell: true });
@@ -86,62 +86,62 @@ async function npmStart(dir) {
   await exec(process.execPath, ['app.js'], { cwd: dir });
 }
 
-console.log('NDVE vs npm benchmark');
-console.log('---------------------');
+console.log('DepVault vs npm benchmark');
+console.log('-------------------------');
 
-// --- NDVE ---
-const ndveDir = setupProject();
-process.stdout.write('ndve cold install...   ');
-// Wipe NDVE store for cold install. Comment this out to measure warm.
-const home = process.env.NDVE_HOME || join(process.env.HOME || process.env.USERPROFILE, '.ndve');
+// --- DepVault ---
+const dvDir = setupProject();
+process.stdout.write('depvault cold install... ');
+// Wipe DepVault store for cold install. Comment this out to measure warm.
+const home = process.env.DEPVAULT_HOME || join(process.env.HOME || process.env.USERPROFILE, '.depvault');
 rmSync(home, { recursive: true, force: true });
-const ndveColdInstall = await median(1, () => ndveInstall(ndveDir));
-console.log(`${ndveColdInstall.toFixed(0)} ms`);
+const dvColdInstall = await median(1, () => dvInstall(dvDir));
+console.log(`${dvColdInstall.toFixed(0)} ms`);
 
-process.stdout.write('ndve warm install...   ');
-const ndveWarmInstall = await median(3, () => ndveInstall(ndveDir));
-console.log(`${ndveWarmInstall.toFixed(0)} ms`);
+process.stdout.write('depvault warm install... ');
+const dvWarmInstall = await median(3, () => dvInstall(dvDir));
+console.log(`${dvWarmInstall.toFixed(0)} ms`);
 
-process.stdout.write('ndve cold start...     ');
-const ndveColdStart = await median(3, () => ndveRun(ndveDir));
-console.log(`${ndveColdStart.toFixed(0)} ms`);
-const ndveProjDisk = diskUsage(ndveDir);
-const ndveStoreDisk = diskUsage(join(home, 'store'));
+process.stdout.write('depvault cold start...   ');
+const dvColdStart = await median(3, () => dvRun(dvDir));
+console.log(`${dvColdStart.toFixed(0)} ms`);
+const dvProjDisk = diskUsage(dvDir);
+const dvStoreDisk = diskUsage(join(home, 'store'));
 
 // --- npm ---
 const npmDir = setupProject();
-process.stdout.write('npm cold install...    ');
+process.stdout.write('npm cold install...      ');
 rmSync(join(npmDir, 'node_modules'), { recursive: true, force: true });
 rmSync(join(npmDir, 'package-lock.json'), { force: true });
 const npmColdInstall = await median(1, () => npmInstall(npmDir));
 console.log(`${npmColdInstall.toFixed(0)} ms`);
 
-process.stdout.write('npm warm install...    ');
+process.stdout.write('npm warm install...      ');
 const npmWarmInstall = await median(3, () => npmInstall(npmDir));
 console.log(`${npmWarmInstall.toFixed(0)} ms`);
 
-process.stdout.write('npm cold start...      ');
+process.stdout.write('npm cold start...        ');
 const npmColdStart = await median(3, () => npmStart(npmDir));
 console.log(`${npmColdStart.toFixed(0)} ms`);
 const npmProjDisk = diskUsage(npmDir);
 
 // --- Report ---
 console.log('');
-console.log('| metric              | NDVE              | npm              |');
+console.log('| metric              | DepVault          | npm              |');
 console.log('|---------------------|-------------------|------------------|');
-console.log(`| cold install        | ${pad(ndveColdInstall.toFixed(0) + ' ms', 17)} | ${pad(npmColdInstall.toFixed(0) + ' ms', 16)} |`);
-console.log(`| warm install        | ${pad(ndveWarmInstall.toFixed(0) + ' ms', 17)} | ${pad(npmWarmInstall.toFixed(0) + ' ms', 16)} |`);
-console.log(`| cold start          | ${pad(ndveColdStart.toFixed(0) + ' ms', 17)} | ${pad(npmColdStart.toFixed(0) + ' ms', 16)} |`);
-console.log(`| project disk        | ${pad(formatBytes(ndveProjDisk), 17)} | ${pad(formatBytes(npmProjDisk), 16)} |`);
-console.log(`| global store        | ${pad(formatBytes(ndveStoreDisk), 17)} | ${pad('n/a', 16)} |`);
+console.log(`| cold install        | ${pad(dvColdInstall.toFixed(0) + ' ms', 17)} | ${pad(npmColdInstall.toFixed(0) + ' ms', 16)} |`);
+console.log(`| warm install        | ${pad(dvWarmInstall.toFixed(0) + ' ms', 17)} | ${pad(npmWarmInstall.toFixed(0) + ' ms', 16)} |`);
+console.log(`| cold start          | ${pad(dvColdStart.toFixed(0) + ' ms', 17)} | ${pad(npmColdStart.toFixed(0) + ' ms', 16)} |`);
+console.log(`| project disk        | ${pad(formatBytes(dvProjDisk), 17)} | ${pad(formatBytes(npmProjDisk), 16)} |`);
+console.log(`| global store        | ${pad(formatBytes(dvStoreDisk), 17)} | ${pad('n/a', 16)} |`);
 
 if (!process.argv.includes('--keep')) {
-  rmSync(ndveDir, { recursive: true, force: true });
+  rmSync(dvDir, { recursive: true, force: true });
   rmSync(npmDir, { recursive: true, force: true });
 } else {
   console.log('\nproject dirs kept:');
-  console.log('  ndve:', ndveDir);
-  console.log('  npm: ', npmDir);
+  console.log('  depvault:', dvDir);
+  console.log('  npm:     ', npmDir);
 }
 
 function pad(s, n) { return s + ' '.repeat(Math.max(0, n - s.length)); }

@@ -14,7 +14,7 @@ export interface CleanCmdArgs {
 }
 
 /**
- * `ndve clean`
+ * `depvault clean`
  *
  * Garbage-collects the global store. A CAS entry is "live" iff some project's
  * lockfile references it. We collect lockfiles from:
@@ -23,7 +23,7 @@ export interface CleanCmdArgs {
  *
  * Without --scan, we only protect the current project. That's intentional —
  * lockfiles outside the cwd are invisible to us by default. CI users running
- * `ndve clean` with a registry of project paths can pass them via --scan.
+ * `depvault clean` with a registry of project paths can pass them via --scan.
  */
 export async function runClean(args: CleanCmdArgs): Promise<void> {
   const referenced = new Set<string>();
@@ -78,7 +78,7 @@ async function findLockfiles(root: string, maxDepth = 4): Promise<string[]> {
       const full = path.join(dir, ent.name);
       if (ent.isDirectory()) {
         await walk(full, depth + 1);
-      } else if (ent.isFile() && ent.name === 'ndve-lock.json') {
+      } else if (ent.isFile() && ent.name === 'depvault-lock.json') {
         found.push(full);
       }
     }

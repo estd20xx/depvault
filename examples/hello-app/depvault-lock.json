@@ -1,6 +1,6 @@
 {
   "lockfileVersion": 1,
-  "name": "ndve-hello-app",
+  "name": "depvault-hello-app",
   "version": "1.0.0",
   "dependencies": {
     "chalk": "4.1.2",

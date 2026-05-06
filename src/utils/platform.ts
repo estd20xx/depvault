@@ -1,14 +1,14 @@
 import os from 'node:os';
 import path from 'node:path';
 
-// Resolves the user-level NDVE root. Override with NDVE_HOME for CI / shared caches.
-export function ndveHome(): string {
-  if (process.env.NDVE_HOME) return path.resolve(process.env.NDVE_HOME);
-  return path.join(os.homedir(), '.ndve');
+// Resolves the user-level DepVault root. Override with DEPVAULT_HOME for CI / shared caches.
+export function depvaultHome(): string {
+  if (process.env.DEPVAULT_HOME) return path.resolve(process.env.DEPVAULT_HOME);
+  return path.join(os.homedir(), '.depvault');
 }
 
 export function storeDir(): string {
-  return path.join(ndveHome(), 'store');
+  return path.join(depvaultHome(), 'store');
 }
 
 export function casDir(): string {
@@ -26,7 +26,7 @@ export function metaDir(): string {
 }
 
 export function tmpDir(): string {
-  return path.join(ndveHome(), 'tmp');
+  return path.join(depvaultHome(), 'tmp');
 }
 
 export function platformKey(): string {

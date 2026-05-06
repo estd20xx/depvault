@@ -1,7 +1,7 @@
 {
-  "name": "ndve",
-  "version": "0.1.0",
-  "description": "Node Dependency Virtualization Engine — eliminates per-project node_modules with a global content-addressable store and runtime resolver.",
+  "name": "depvault",
+  "version": "0.1.1",
+  "description": "DepVault — a global content-addressable dependency vault for Node. Eliminates per-project node_modules and resolves modules at runtime via Node's loader hooks.",
   "keywords": [
     "node_modules",
     "package-manager",
@@ -16,7 +16,7 @@
     "pnpm-alternative"
   ],
   "license": "MIT",
-  "author": "NDVE contributors",
+  "author": "DepVault contributors",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/estd20xx/ndve.git"
@@ -27,7 +27,8 @@
   },
   "type": "module",
   "bin": {
-    "ndve": "./bin/ndve.mjs"
+    "depvault": "bin/depvault.mjs",
+    "dv": "bin/depvault.mjs"
   },
   "exports": {
     ".": "./dist/index.js",
@@ -42,8 +43,11 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "node --test dist/**/*.test.js",
     "bench": "node scripts/bench.mjs",
-    "prepack": "npm run clean && npm run build",
-    "prepare": "npm run build"
+    "prepare": "npm run clean && npm run build",
+    "prepublishOnly": "node -e \"const fs=require('node:fs');if(!fs.existsSync('dist/cli/index.js'))throw new Error('dist missing — prepare did not run');console.log('pre-publish OK')\"",
+    "release:patch": "npm version patch -m \"chore: release v%s\" && npm publish && git push --follow-tags",
+    "release:minor": "npm version minor -m \"chore: release v%s\" && npm publish && git push --follow-tags",
+    "release:major": "npm version major -m \"chore: release v%s\" && npm publish && git push --follow-tags"
   },
   "engines": {
     "node": ">=20.6.0"

@@ -5,6 +5,6 @@ import _ from 'lodash';
 import chalk from 'chalk';
 
 const numbers = [1, 2, 3, 4, 5];
-console.log(chalk.magenta('NDVE hello-app (ESM)'));
+console.log(chalk.magenta('DepVault hello-app (ESM)'));
 console.log('shuffled:', _.shuffle(numbers));
-console.log(chalk.green('OK — ESM imports resolved via NDVE'));
+console.log(chalk.green('OK — ESM imports resolved via DepVault'));

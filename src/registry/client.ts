@@ -1,6 +1,6 @@
 import { log } from '../utils/logger.js';
 
-// Public npm registry. Override with NDVE_REGISTRY for private mirrors.
+// Public npm registry. Override with DEPVAULT_REGISTRY for private mirrors.
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org/';
 
 export interface RegistryDistInfo {
@@ -17,7 +17,7 @@ export interface RegistryVersionInfo {
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
-  // Note: devDependencies are deliberately ignored; NDVE installs only what the runtime needs.
+  // Note: devDependencies are deliberately ignored; DepVault installs only what the runtime needs.
   bin?: string | Record<string, string>;
   main?: string;
   module?: string;
@@ -41,7 +41,7 @@ export class RegistryClient {
   private readonly registry: string;
   private readonly packumentCache = new Map<string, Promise<PackumentDoc>>();
 
-  constructor(registry: string = process.env.NDVE_REGISTRY || DEFAULT_REGISTRY) {
+  constructor(registry: string = process.env.DEPVAULT_REGISTRY || DEFAULT_REGISTRY) {
     // Always end with a slash for safe concatenation with package names.
     this.registry = registry.endsWith('/') ? registry : registry + '/';
   }

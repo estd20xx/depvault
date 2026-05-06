@@ -1,13 +1,13 @@
 // CommonJS demo app. There is no node_modules in this directory —
-// requires are intercepted by NDVE's CJS hook and resolved against the
-// global content-addressable store at ~/.ndve/store.
+// requires are intercepted by DepVault's CJS hook and resolved against the
+// global content-addressable store at ~/.depvault/store.
 
 const _ = require('lodash');
 const chalk = require('chalk');
 
 const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-console.log(chalk.cyan('NDVE hello-app'));
+console.log(chalk.cyan('DepVault hello-app'));
 console.log(chalk.gray('--------------'));
 console.log('lodash version:', require('lodash/package.json').version);
 console.log('chalk version: ', require('chalk/package.json').version);

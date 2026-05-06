@@ -21,12 +21,12 @@ const BUILTINS = new Set(Module.builtinModules);
 
 // -- Store paths ------------------------------------------------------------
 
-function ndveHome() {
-  if (process.env.NDVE_HOME) return path.resolve(process.env.NDVE_HOME);
-  return path.join(os.homedir(), '.ndve');
+function depvaultHome() {
+  if (process.env.DEPVAULT_HOME) return path.resolve(process.env.DEPVAULT_HOME);
+  return path.join(os.homedir(), '.depvault');
 }
 function casDir() {
-  return path.join(ndveHome(), 'store', 'cas');
+  return path.join(depvaultHome(), 'store', 'cas');
 }
 
 // -- State ------------------------------------------------------------------
@@ -44,17 +44,17 @@ function init(projectDir) {
   const resolvedDir = path.resolve(projectDir);
   if (STATE && STATE.projectDir === resolvedDir) return STATE;
 
-  const lfPath = path.join(resolvedDir, 'ndve-lock.json');
+  const lfPath = path.join(resolvedDir, 'depvault-lock.json');
   if (!fs.existsSync(lfPath)) {
     throw new Error(
-      `ndve: ndve-lock.json not found at ${lfPath}.\n` +
-      `Run 'ndve install' to generate it before running with the resolver.`,
+      `depvault: depvault-lock.json not found at ${lfPath}.\n` +
+      `Run 'depvault install' to generate it before running with the resolver.`,
     );
   }
 
   const lockfile = JSON.parse(fs.readFileSync(lfPath, 'utf8'));
   if (lockfile.lockfileVersion !== 1) {
-    throw new Error(`ndve: lockfile version ${lockfile.lockfileVersion} not supported. Re-run 'ndve install'.`);
+    throw new Error(`depvault: lockfile version ${lockfile.lockfileVersion} not supported. Re-run 'depvault install'.`);
   }
 
   const casByPath = new Map();
@@ -81,7 +81,7 @@ function init(projectDir) {
 
 function ensureInit() {
   if (!STATE) {
-    const dir = process.env.NDVE_PROJECT_DIR || process.cwd();
+    const dir = process.env.DEPVAULT_PROJECT_DIR || process.cwd();
     init(dir);
   }
   return STATE;
@@ -365,6 +365,6 @@ module.exports = {
   identifyImporter,
   packageTypeFor,
   casDir,
-  ndveHome,
+  depvaultHome,
   ensureInit,
 };

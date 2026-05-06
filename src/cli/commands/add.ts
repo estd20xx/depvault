@@ -18,7 +18,7 @@ export interface AddCmdArgs {
 }
 
 /**
- * `ndve add <pkg...>`
+ * `depvault add <pkg...>`
  *
  * For each input:
  *   - If a version/range is provided, use it verbatim
@@ -28,7 +28,7 @@ export interface AddCmdArgs {
  */
 export async function runAdd(args: AddCmdArgs): Promise<void> {
   if (!args.packages.length) {
-    throw new Error('No packages specified. Usage: ndve add <pkg> [pkg...]');
+    throw new Error('No packages specified. Usage: depvault add <pkg> [pkg...]');
   }
 
   const pkgPath = path.join(args.cwd, 'package.json');

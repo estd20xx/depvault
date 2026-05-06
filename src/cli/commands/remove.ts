@@ -14,10 +14,10 @@ export interface RemoveCmdArgs {
 }
 
 /**
- * `ndve remove <pkg...>`
+ * `depvault remove <pkg...>`
  *
  * Removes from package.json then re-installs to refresh the lockfile.
- * The store itself is untouched — `ndve clean` is the way to reclaim space.
+ * The store itself is untouched — `depvault clean` is the way to reclaim space.
  */
 export async function runRemove(args: RemoveCmdArgs): Promise<void> {
   const pkgPath = path.join(args.cwd, 'package.json');

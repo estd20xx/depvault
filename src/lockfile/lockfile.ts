@@ -14,7 +14,7 @@ export async function readLockfile(projectDir: string): Promise<Lockfile | null>
   const lf = await readJson<Lockfile>(p);
   if (lf.lockfileVersion !== LOCKFILE_VERSION) {
     throw new Error(
-      `${LOCKFILE_NAME} version ${lf.lockfileVersion} is incompatible with this NDVE (expected ${LOCKFILE_VERSION}). Run \`ndve install\` to regenerate.`,
+      `${LOCKFILE_NAME} version ${lf.lockfileVersion} is incompatible with this DepVault (expected ${LOCKFILE_VERSION}). Run \`depvault install\` to regenerate.`,
     );
   }
   return lf;
