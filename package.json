@@ -1,6 +1,6 @@
 {
   "name": "depvault",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DepVault — a global content-addressable dependency vault for Node. Eliminates per-project node_modules and resolves modules at runtime via Node's loader hooks.",
   "keywords": [
     "node_modules",
@@ -19,11 +19,11 @@
   "author": "DepVault contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/estd20xx/ndve.git"
+    "url": "git+https://github.com/estd20xx/depvault.git"
   },
-  "homepage": "https://github.com/estd20xx/ndve#readme",
+  "homepage": "https://github.com/estd20xx/depvault#readme",
   "bugs": {
-    "url": "https://github.com/estd20xx/ndve/issues"
+    "url": "https://github.com/estd20xx/depvault/issues"
   },
   "type": "module",
   "bin": {
